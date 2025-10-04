@@ -10,5 +10,11 @@ export const todoShema = z.object({
     priority: z.enum(['low', 'medium', 'high']).optional(),
 });
 
-// export type Todo
+export const createTodoSchema = todoShema.omit({ 
+    id: true,
+    createdAt: true 
+});
+
+// export type
 export type Todo = z.infer<typeof todoShema>;
+export type CreateTodoInput = z.infer<typeof createTodoSchema>;
