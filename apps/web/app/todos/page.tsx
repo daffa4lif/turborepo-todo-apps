@@ -6,9 +6,16 @@ export default function todos() {
 
     const {data: todos} = trpc.todo.getAllTodos.useQuery();
 
-    const updateMutation = trpc.todo.updateTodo.useMutation();
+    // auto reffetch after update/delete
+    const utils = trpc.useUtils();
 
-    const deleteMutation = trpc.todo.deleteTodo.useMutation();
+    const updateMutation = trpc.todo.updateTodo.useMutation({
+        onSuccess: () => utils.todo.getAllTodos.invalidate()
+    });
+
+    const deleteMutation = trpc.todo.deleteTodo.useMutation({
+        onSuccess: () => utils.todo.getAllTodos.invalidate()
+    });
 
     const handleToggle = (todoId: string, completed: boolean) => {
         updateMutation.mutate({
@@ -28,7 +35,7 @@ export default function todos() {
             <h1 className="text-2xl font-bold mb-4">Todo List</h1>
             <CreateTodo />
             {todos?.map((todo) => (
-                <div className="border rounded p-4 bg-white shadow-sm flex justify-between items-start">
+                <div key={todo.id} className="border rounded p-4 bg-white shadow-sm flex justify-between items-start">
                     <div className="flex items-start space-x-3">
                         <input
                             type="checkbox"

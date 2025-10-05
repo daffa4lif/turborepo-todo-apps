@@ -9,6 +9,8 @@ const CreateTodo = () => {
     const [dueDate, setDueDate] = useState<string>("");
     const [priority, setPriority] = useState<"low" | "medium" | "high" | "">("");
 
+    const utils = trpc.useUtils();
+
     const mutation = trpc.todo.createTodo.useMutation({
         onSuccess: () => {
             // Reset form fields after successful creation
@@ -16,6 +18,9 @@ const CreateTodo = () => {
             setDescription("");
             setDueDate("");
             setPriority("");
+
+            // Invalidate and refetch
+            utils.todo.getAllTodos.invalidate();
         }
     });
 
